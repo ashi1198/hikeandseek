@@ -6,33 +6,35 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class OsmLoader {
-    public static Graph load(Path file) throws Exception {
-       Graph g = new Graph();
-       List<JsonNode> ways= new ArrayList<>();
-       JsonNode root= new ObjectMapper().readTree(file.toFile());
-       for(JsonNode el : root.get("elements")){
-           String type = el.get("type").asText();
-           if(type.equals("node") && el.has("lat") && el.has("lon")){
-               g.addNode(new Node(
-                       el.get("id").asLong(),
-                       el.get("lat").asDouble(),
-                       el.get("lon").asDouble()
 
-               ));}
-               else if(type.equals("way")){
-                       ways.add(el);
-                   }
-               }
-       int missing =0 ;
-       for( JsonNode way : ways){
-             JsonNode ids = way.get("nodes");
-             if(ids == null) continue;
-             for(int i = 0 ;  i < ids.size() - 1 ; i++){
-                 boolean ok = g.addEdge(ids.get(i).asLong(),ids.get(i+1).asLong());
-                 if(!ok) missing++;
-           }
-       }
-       System.out.println("ways=" + ways.size() + ", missing=" + missing);
-       return g;
-    }
+    public static Graph load(Path file) throws Exception {            // (1) added
+        Graph g = new Graph();                                         // (2) added
+        List<JsonNode> ways = new ArrayList<>();
+        JsonNode root = new ObjectMapper().readTree(file.toFile());
+
+        for (JsonNode el : root.get("elements")) {
+            String type = el.get("type").asText();
+            if (type.equals("node") && el.has("lat") && el.has("lon")) {
+                g.addNode(new Node(
+                        el.get(".;id").asLong(),
+                        el.get("lat").asDouble(),
+                        el.get("lon").asDouble()));
+            } else if (type.equals("way")) {
+                ways.add(el);
+            }
+        }
+
+        int missing = 0;
+        for (JsonNode way : ways) {
+            JsonNode ids = way.get("nodes");
+            if (ids == null) continue;
+            for (int i = 0; i < ids.size() - 1; i++) {
+                boolean ok = g.addEdge(ids.get(i).asLong(), ids.get(i + 1).asLong());
+                if (!ok) missing++;
+            }
+        }
+        System.out.println("ways=" + ways.size() + ", missing=" + missing);
+        return g;
+    }                                                                  // closes the method
+
 }

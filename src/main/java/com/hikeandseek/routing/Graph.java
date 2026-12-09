@@ -46,6 +46,16 @@ public class Graph {
         }
         return best;
     }
+    public void forEachEdge(java.util.function.BiConsumer<Node, Node> action) {
+        for (Map.Entry<Long, List<Edge>> entry : adj.entrySet()) {
+            Node a = nodes.get(entry.getKey());
+            for (Edge e : entry.getValue()) {
+                if (entry.getKey() < e.to()) {              // each edge is stored twice; take it once
+                    action.accept(a, nodes.get(e.to()));
+                }
+            }
+        }
+    }
     public double pathLength(List<Long> path) {
         double sum  = 0 ;
         for(int i =0 ; i< path.size()-1 ; i++){
